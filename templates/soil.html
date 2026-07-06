@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soil Recommendation - Krishiconnect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body class="dashboard-page">
+    <!-- Top Navigation Bar -->
+    <nav class="dashboard-navbar">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-leaf"></i>
+                <span>Krishiconnect</span>
+            </div>
+            <div class="user-info">
+                <span><i class="fas fa-user"></i> Welcome, {{ user.username }}</span>
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('contact') }}">Contact</a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Soil Recommendation Container -->
+    <div class="dashboard-container">
+        <!-- Sidebar (simple for soil page) -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li class="active"><a href="{{ url_for('soil') }}"><i class="fas fa-soil"></i> Soil Recommendation</a></li>
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-soil"></i> Soil Based Crop Recommendation</h2>
+                    <p>Select your soil type and area to get personalized crop recommendations from our CSV database.</p>
+                </div>
+
+                <div class="soil-recommendation">
+                    <form method="POST" class="recommendation-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="soil"><i class="fas fa-seedling"></i> Select Soil Type</label>
+                                <select name="soil" id="soil" required>
+                                    <option value="">Choose soil type...</option>
+                                    {% for soil in soils %}
+                                    <option value="{{soil}}" {% if request.form.soil == soil %}selected{% endif %}>{{soil}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="place"><i class="fas fa-map-marker-alt"></i> Select Area/Place</label>
+                                <select name="place" id="place" required>
+                                    <option value="">Choose area...</option>
+                                    {% for place in places %}
+                                    <option value="{{place}}" {% if request.form.place == place %}selected{% endif %}>{{place}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-magic"></i> Recommend Crops
+                        </button>
+                    </form>
+
+                    {% if message %}
+                    <div class="recommendation-result">
+                        <div class="section-header">
+                            <h3><i class="fas fa-lightbulb"></i> {{ message }}</h3>
+                        </div>
+                        {% if crops_recommended %}
+                        <div class="crops-grid">
+                            {% for crop in crops_recommended %}
+                            <span class="crop-badge">
+                                <i class="fas fa-leaf"></i> {{ crop }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="no-results">No specific recommendations available.</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

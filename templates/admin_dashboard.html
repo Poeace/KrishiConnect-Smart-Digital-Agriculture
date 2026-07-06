@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Krishiconnect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body class="dashboard-page admin-dashboard-page">
+    <!-- Top Navigation Bar -->
+    <nav class="dashboard-navbar admin-navbar">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-leaf"></i>
+                <span>Krishiconnect <small>Admin</small></span>
+            </div>
+            <div class="user-info">
+                <span><i class="fas fa-user-shield"></i> Admin: {{ session.admin_email }}</span>
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('contact') }}">Contact</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar admin-sidebar">
+            <ul class="sidebar-menu">
+                <li class="active"><a href="#overview"><i class="fas fa-tachometer-alt"></i> Overview</a></li>
+                <li><a href="#user-management"><i class="fas fa-users"></i> User Management</a></li>
+                <li><a href="#crop-management"><i class="fas fa-seedling"></i> Crop Advisory</a></li>
+                <li><a href="#weather-management"><i class="fas fa-cloud"></i> Weather Data</a></li>
+                <li><a href="#soil-management"><i class="fas fa-soil"></i> Soil Data</a></li>
+                <li><a href="#market-management"><i class="fas fa-chart-line"></i> Market Data</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <!-- Admin Overview -->
+            <section id="overview" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-tachometer-alt"></i> Admin Dashboard - Overview</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <div class="stat-info">
+                            <h3>{{ total_users }}</h3>
+                            <p>Total Farmers</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-seedling"></i>
+                        <div class="stat-info">
+                            <h3>{{ total_crops }}</h3>
+                            <p>Crop Varieties</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-chart-line"></i>
+                        <div class="stat-info">
+                            <h3>{{ total_market }}</h3>
+                            <p>Market Entries</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-cloud"></i>
+                        <div class="stat-info">
+                            <h3>{{ total_weather }}</h3>
+                            <p>Weather Regions</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-soil"></i>
+                        <div class="stat-info">
+                            <h3>{{ total_soil }}</h3>
+                            <p>Soil Records</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module 1: User Management -->
+            <section id="user-management" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-users"></i> User Management Module</h2>
+                    <p>Manage registered farmers and user records</p>
+                </div>
+                <div class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Address</th>
+                                <th>Farm Size</th>
+                                <th>Registered On</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td>{{ u.id }}</td>
+                                <td>{{ u.username }}</td>
+                                <td>{{ u.email }}</td>
+                                <td>{{ u.phone }}</td>
+                                <td>{{ u.address }}</td>
+                                <td>{{ u.farm_size }}</td>
+                                <td>{{ u.created_at }}</td>
+                                <td>
+                                    <a href="{{ url_for('delete_user', id=u.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="8" style="text-align: center;">No users registered yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Module 2: Crop Advisory Management -->
+            <section id="crop-management" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-seedling"></i> Crop Advisory Module</h2>
+                    <p>Manage crop recommendations, fertilizers, irrigation, and pest alerts</p>
+                </div>
+                
+                <!-- Add Crop Form -->
+                <div class="add-data-form">
+                    <h3>Add New Crop</h3>
+                    <form method="POST" action="{{ url_for('add_crop') }}">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Crop Name</label>
+                                <input type="text" name="crop_name" required placeholder="e.g., Cotton">
+                            </div>
+                            <div class="form-group">
+                                <label>Season</label>
+                                <select name="season" required>
+                                    <option value="">Select Season</option>
+                                    <option value="Kharif">Kharif</option>
+                                    <option value="Rabi">Rabi</option>
+                                    <option value="Zaid">Zaid</option>
+                                    <option value="Annual">Annual</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Fertilizer Recommendations</label>
+                            <textarea name="fertilizer" required placeholder="Enter fertilizer recommendations"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Irrigation Schedule</label>
+                            <textarea name="irrigation" required placeholder="Enter irrigation schedule"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Pest & Disease Alerts</label>
+                            <textarea name="pest" required placeholder="Enter pest alerts"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Crop</button>
+                    </form>
+                </div>
+
+                <!-- Crop List -->
+                <div class="data-table">
+                    <h3>Existing Crops</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Crop Name</th>
+                                <th>Season</th>
+                                <th>Fertilizer</th>
+                                <th>Irrigation</th>
+                                <th>Pest Alerts</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for crop in crops %}
+                            <tr>
+                                <td>{{ crop.id }}</td>
+                                <td>{{ crop.crop_name }}</td>
+                                <td>{{ crop.season }}</td>
+                                <td>{{ crop.fertilizer_recommendations[:50] }}...</td>
+                                <td>{{ crop.irrigation_schedule[:50] }}...</td>
+                                <td>{{ crop.pest_alerts[:50] }}...</td>
+                                <td>
+                                    <a href="{{ url_for('delete_crop', id=crop.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Module 3: Weather Data Management -->
+            <section id="weather-management" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-cloud"></i> Weather Information Module</h2>
+                    <p>Update and manage real-time weather data</p>
+                </div>
+                
+                <!-- Add Weather Form -->
+                <div class="add-data-form">
+                    <h3>Add Weather Data</h3>
+                    <form method="POST" action="{{ url_for('add_weather_data') }}">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Region</label>
+                                <input type="text" name="region" required placeholder="e.g., North India">
+                            </div>
+                            <div class="form-group">
+                                <label>Temperature</label>
+                                <input type="text" name="temperature" required placeholder="e.g., 25-35°C">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Humidity</label>
+                                <input type="text" name="humidity" required placeholder="e.g., 60-70%">
+                            </div>
+                            <div class="form-group">
+                                <label>Rainfall</label>
+                                <input type="text" name="rainfall" required placeholder="e.g., Monsoon expected">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Forecast</label>
+                            <input type="text" name="forecast" required placeholder="e.g., Favorable for farming">
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Weather Data</button>
+                    </form>
+                </div>
+
+                <!-- Weather List -->
+                <div class="data-table">
+                    <h3>Weather Records</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Region</th>
+                                <th>Temperature</th>
+                                <th>Humidity</th>
+                                <th>Rainfall</th>
+                                <th>Forecast</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for w in weather %}
+                            <tr>
+                                <td>{{ w.id }}</td>
+                                <td>{{ w.region }}</td>
+                                <td>{{ w.temperature }}</td>
+                                <td>{{ w.humidity }}</td>
+                                <td>{{ w.rainfall }}</td>
+                                <td>{{ w.forecast }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Module 4: Soil Data Management -->
+            <section id="soil-management" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-soil"></i> Soil Health Module</h2>
+                    <p>Manage soil health information and recommendations</p>
+                </div>
+                
+                <!-- Add Soil Form -->
+                <div class="add-data-form">
+                    <h3>Import CSV Data</h3>
+                    <form method="POST" action="{{ url_for('import_soil_csv') }}" style="margin-bottom: 2rem;">
+                        <button type="submit" class="btn btn-success"><i class="fas fa-file-csv"></i> Import Soil Data from CSV</button>
+                    </form>
+
+                    <h3>Add Soil Data</h3>
+                    <form method="POST" action="{{ url_for('add_soil_data') }}">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Region</label>
+                                <input type="text" name="region" required placeholder="e.g., North India">
+                            </div>
+                            <div class="form-group">
+                                <label>pH Level</label>
+                                <input type="text" name="ph_level" required placeholder="e.g., 6.5-7.5">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nitrogen Content</label>
+                                <select name="nitrogen" required>
+                                    <option value="">Select</option>
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Phosphorus Content</label>
+                                <select name="phosphorus" required>
+                                    <option value="">Select</option>
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Potassium Content</label>
+                                <select name="potassium" required>
+                                    <option value="">Select</option>
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Recommendations</label>
+                            <textarea name="recommendations" required placeholder="Enter soil recommendations"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Soil Data</button>
+                    </form>
+                </div>
+
+                <!-- Soil List -->
+                <div class="data-table">
+                    <h3>Soil Records</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Region</th>
+                                <th>pH Level</th>
+                                <th>N</th>
+                                <th>P</th>
+                                <th>K</th>
+                                <th>Recommendations</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in soil %}
+                            <tr>
+                                <td>{{ s.id }}</td>
+                                <td>{{ s.region }}</td>
+                                <td>{{ s.ph_level }}</td>
+                                <td>{{ s.nitrogen_content }}</td>
+                                <td>{{ s.phosphorus_content }}</td>
+                                <td>{{ s.potassium_content }}</td>
+                                <td>{{ s.recommendations[:50] }}...</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Module 5: Market Data Management -->
+            <section id="market-management" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-line"></i> Market Information Module</h2>
+                    <p>Update crop market prices and demand-supply data</p>
+                </div>
+                
+                <!-- Add Market Data Form -->
+                <div class="add-data-form">
+                    <h3>Add Market Data</h3>
+                    <form method="POST" action="{{ url_for('add_market_data') }}">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Crop Name</label>
+                                <input type="text" name="crop_name" required placeholder="e.g., Rice">
+                            </div>
+                            <div class="form-group">
+                                <label>Price (per quintal)</label>
+                                <input type="number" name="price" required placeholder="e.g., 2100">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Demand Level</label>
+                                <select name="demand" required>
+                                    <option value="">Select</option>
+                                    <option value="High">High</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Supply Info</label>
+                                <input type="text" name="supply" required placeholder="e.g., Good supply from Punjab">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Market Data</button>
+                    </form>
+                </div>
+
+                <!-- Market Data List -->
+                <div class="data-table">
+                    <h3>Market Prices</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Crop Name</th>
+                                <th>Price (₹/quintal)</th>
+                                <th>Demand</th>
+                                <th>Supply Info</th>
+                                <th>Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in market %}
+                            <tr>
+                                <td>{{ m.id }}</td>
+                                <td>{{ m.crop_name }}</td>
+                                <td>₹{{ m.price_per_quintal }}</td>
+                                <td>{{ m.demand_level }}</td>
+                                <td>{{ m.supply_info }}</td>
+                                <td>{{ m.updated_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
+

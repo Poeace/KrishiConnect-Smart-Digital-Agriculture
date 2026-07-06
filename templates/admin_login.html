@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Krishiconnect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page admin-auth-page">
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="{{ url_for('index') }}">
+                    <i class="fas fa-leaf"></i>
+                    <span>Krishiconnect</span>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register_type') }}">Register</a>
+
+                <a href="{{ url_for('admin_login') }}" class="active admin-btn">Admin Login</a>
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('contact') }}">Contact</a>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Admin Login Form -->
+    <section class="auth-container">
+        <div class="auth-box admin-box">
+            <div class="auth-header admin-header">
+                <i class="fas fa-user-shield"></i>
+                <h2>Admin Login</h2>
+                <p>Enter admin credentials to access the dashboard</p>
+            </div>
+            <form method="POST" action="{{ url_for('admin_login') }}" class="auth-form">
+                <div class="form-group">
+                    <label for="email"><i class="fas fa-envelope"></i> Admin Email</label>
+                    <input type="email" id="email" name="email" required placeholder="Enter admin email">
+                </div>
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" name="password" required placeholder="Enter admin password">
+                </div>
+                <div class="form-group">
+                    <label for="secret_key"><i class="fas fa-key"></i> Secret Key</label>
+                    <input type="text" id="secret_key" name="secret_key" required placeholder="Enter secret key">
+                </div>
+                <div class="form-group">
+                    <label for="captcha"><i class="fas fa-shield-alt"></i> CAPTCHA (Case Insensitive)</label>
+                    <div class="captcha-container" style="display: flex; align-items: center;">
+                        <span class="captcha-code" style="background: #f0f0f0; padding: 10px; font-size: 18px; font-weight: bold; color: #333; border: 2px solid #ddd; border-radius: 5px; display: inline-block; margin-right: 10px; min-width: 100px; text-align: center;">{{ captcha_text }}</span>
+                        <input type="text" id="captcha" name="captcha" required placeholder="Enter CAPTCHA" style="flex: 1;">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-admin btn-block">
+                    <i class="fas fa-sign-in-alt"></i> Admin Login
+                </button>
+            </form>
+            <div class="auth-footer">
+                <p><a href="{{ url_for('index') }}">Back to Home</a></p>
+            </div>
+            <div class="admin-info">
+                <p><strong>Demo Credentials:</strong></p>
+                <p>Email: admin@krishiconnect.com</p>
+                <p>Password: admin123</p>
+                <p>Secret Key: KRISHI2024</p>
+            </div>
+        </div>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
+

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Krishiconnect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body class="dashboard-page">
+    <!-- Top Navigation Bar -->
+    <nav class="dashboard-navbar">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-leaf"></i>
+                <span>Krishiconnect</span>
+            </div>
+            <div class="user-info">
+                <span><i class="fas fa-user"></i> Welcome, {{ user.username }}</span>
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('contact') }}">Contact</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li class="active"><a href="#profile"><i class="fas fa-user"></i> Profile</a></li>
+                <li><a href="#crop-advisory"><i class="fas fa-seedling"></i> Crop Advisory</a></li>
+<li><a href="#weather"><i class="fas fa-cloud-sun"></i> Weather</a></li>
+<li><a href="#soil-health"><i class="fas fa-soil"></i> Crop Recommendation</a></li>
+                <li><a href="#market-info"><i class="fas fa-chart-line"></i> Market Info</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <!-- Module 1: User Management - Profile -->
+            <section id="profile" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-user"></i> User Management Module</h2>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <i class="fas fa-user-circle"></i>
+                        <h3>{{ user.username }}</h3>
+                    </div>
+                    <form method="POST" action="{{ url_for('update_profile') }}" class="profile-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" value="{{ user.email }}" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <input type="tel" name="phone" value="{{ user.phone }}">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Address</label>
+                                <input type="text" name="address" value="{{ user.address }}">
+                            </div>
+                            <div class="form-group">
+                                <label>Farm Size</label>
+                                <input type="text" name="farm_size" value="{{ user.farm_size }}">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Profile</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Module 2: Crop Advisory -->
+            <section id="crop-advisory" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-seedling"></i> Crop Advisory Module</h2>
+                    <p>Get expert recommendations for crops, fertilizers, irrigation, and pest management</p>
+                </div>
+                <div class="cards-grid">
+                    {% for crop in crops %}
+                    <div class="info-card crop-card">
+                        <div class="card-header">
+                            <i class="fas fa-leaf"></i>
+                            <h3>{{ crop.crop_name }}</h3>
+                            <span class="badge">{{ crop.season }}</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-item">
+                                <i class="fas fa-flask"></i>
+                                <div>
+                                    <strong>Fertilizer Recommendations</strong>
+                                    <p>{{ crop.fertilizer_recommendations }}</p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-tint"></i>
+                                <div>
+                                    <strong>Irrigation Schedule</strong>
+                                    <p>{{ crop.irrigation_schedule }}</p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-bug"></i>
+                                <div>
+                                    <strong>Pest & Disease Alerts</strong>
+                                    <p>{{ crop.pest_alerts }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- Module 3: Weather and Soil Information -->
+            <section id="weather" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-cloud-sun"></i> Weather Information Module</h2>
+                    <p>Real-time weather updates</p>
+                </div>
+                
+                <div class="weather-section">
+                    <h3><i class="fas fa-cloud"></i> Weather Updates</h3>
+                    <div class="cards-grid">
+                        {% for w in weather %}
+                        <div class="info-card weather-card">
+                            <div class="card-header">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <h3>{{ w.region }}</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="weather-info">
+                                    <div class="weather-item">
+                                        <i class="fas fa-thermometer-half"></i>
+                                        <span>Temperature: {{ w.temperature }}</span>
+                                    </div>
+                                    <div class="weather-item">
+                                        <i class="fas fa-water"></i>
+                                        <span>Humidity: {{ w.humidity }}</span>
+                                    </div>
+                                    <div class="weather-item">
+                                        <i class="fas fa-cloud-rain"></i>
+                                        <span>Rainfall: {{ w.rainfall }}</span>
+                                    </div>
+                                    <div class="weather-item">
+                                        <i class="fas fa-wind"></i>
+                                        <span>Forecast: {{ w.forecast }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <section id="soil-health" class="dashboard-section">
+<div class="section-header">
+                    <h2><i class="fas fa-soil"></i> Crop Recommendation As Per Your Soil</h2>
+                    <p>Crop Recommendation for your region</p>
+                    <a href="{{ url_for('soil') }}" class="btn btn-primary"><i class="fas fa-magic"></i> Crop Recommendations</a>
+                </div>
+                <div class="soil-section">
+                    <h3><i class="fas fa-soil"></i> Crop Recommendation</h3>
+                    <div class="cards-grid">
+                        {% for s in soil %}
+                        <div class="info-card soil-card">
+                            <div class="card-header">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <h3>{{ s.region }}</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="soil-info">
+                                    <div class="soil-item">
+                                        <span class="label">pH Level:</span>
+                                        <span class="value">{{ s.ph_level }}</span>
+                                    </div>
+                                    <div class="soil-item">
+                                        <span class="label">Nitrogen:</span>
+                                        <span class="value">{{ s.nitrogen_content }}</span>
+                                    </div>
+                                    <div class="soil-item">
+                                        <span class="label">Phosphorus:</span>
+                                        <span class="value">{{ s.phosphorus_content }}</span>
+                                    </div>
+                                    <div class="soil-item">
+                                        <span class="label">Potassium:</span>
+                                        <span class="value">{{ s.potassium_content }}</span>
+                                    </div>
+                                    <div class="soil-item recommendation">
+                                        <i class="fas fa-lightbulb"></i>
+                                        <span>{{ s.recommendations }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module 4: Market Information -->
+            <section id="market-info" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-line"></i> Market Information Module</h2>
+                    <p>Current crop market prices and demand-supply insights</p>
+                </div>
+                <div class="market-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-leaf"></i> Crop Name</th>
+                                <th><i class="fas fa-rupee-sign"></i> Price (per quintal)</th>
+                                <th><i class="fas fa-chart-bar"></i> Demand Level</th>
+                                <th><i class="fas fa-box"></i> Supply Info</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in market %}
+                            <tr>
+                                <td><strong>{{ m.crop_name }}</strong></td>
+                                <td class="price">₹{{ m.price_per_quintal }}</td>
+                                <td>
+                                    <span class="badge demand-{{ m.demand_level|lower }}">
+                                        {{ m.demand_level }}
+                                    </span>
+                                </td>
+                                <td>{{ m.supply_info }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
+

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Dashboard - Krishiconnect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body class="dashboard-page">
+    <!-- Top Navigation Bar -->
+    <nav class="dashboard-navbar">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-leaf"></i>
+                <span>Krishiconnect</span>
+            </div>
+            <div class="user-info">
+                <span><i class="fas fa-shopping-cart"></i> Welcome, {{ buyer.username }} (Buyer)</span>
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('contact') }}">Contact</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li class="active"><a href="#profile"><i class="fas fa-user"></i> Profile</a></li>
+                <li><a href="#market"><i class="fas fa-chart-line"></i> Market Info</a></li>
+                <li><a href="#crops"><i class="fas fa-seedling"></i> Crop Listings</a></li>
+                <li><a href="#preferences"><i class="fas fa-leaf"></i> Preferences</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <!-- Profile Section -->
+            <section id="profile" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-user"></i> Buyer Profile</h2>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h3>{{ buyer.username }}</h3>
+                    </div>
+                    <div class="profile-info">
+                        <p><strong>Email:</strong> {{ buyer.email }}</p>
+                        <p><strong>Phone:</strong> {{ buyer.phone }}</p>
+                        <p><strong>Address:</strong> {{ buyer.address }}</p>
+                        <p><strong>Business Type:</strong> {{ buyer.business_type }}</p>
+                        <p><strong>Crop Preferences:</strong> {{ buyer.crop_preferences or 'Not set' }}</p>
+                    </div>
+                    <a href="#" class="btn btn-primary">Edit Profile</a>
+                </div>
+            </section>
+
+            <!-- Market Info -->
+            <section id="market" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-line"></i> Market Information</h2>
+                </div>
+                <div class="market-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Price (₹/quintal)</th>
+                                <th>Demand</th>
+                                <th>Supply Info</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in market_data %}
+                            <tr>
+                                <td>{{ m.crop_name }}</td>
+                                <td>₹{{ m.price_per_quintal }}</td>
+                                <td>{{ m.demand_level }}</td>
+                                <td>{{ m.supply_info }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Crop Listings from CSV -->
+            <section id="crops" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-seedling"></i> Crop Listings</h2>
+                </div>
+                <div class="crop-listings-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Price Range (₹/Quintal)</th>
+                                <th>Availability</th>
+                                <th>Region</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for crop in buyer_crops %}
+                            <tr>
+                                <td>{{ crop.crop_name }}</td>
+                                <td>{{ crop.price_per_quintal }}</td>
+                                <td><span class="availability-{{ crop.demand_level|lower }}">{{ crop.demand_level }}</span></td>
+                                <td>{{ crop.supply_info }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Crop Preferences -->
+            <section id="preferences" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-leaf"></i> Crop Preferences</h2>
+                </div>
+                <form method="POST" action="#" class="preferences-form">
+                    <div class="form-group">
+                        <label>Crop Preferences</label>
+                        <textarea name="crop_preferences" rows="4" placeholder="List preferred crops and varieties">{{ buyer.crop_preferences }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Preferences</button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
